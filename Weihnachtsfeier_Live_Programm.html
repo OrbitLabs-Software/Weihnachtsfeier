@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b24">
+<title>Weihnachtsfeier – Live-Programm</title>
+<style>
+:root{--green:#102b24;--green2:#1b4034;--gold:#e4bd70;--cream:#fffaf0;--red:#9f3038;--muted:#b9c9bf}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at 50% -20%,#315c48 0%,#17382d 42%,#0b211b 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:39px 39px}
+.wrap{width:min(1080px,92%);margin:auto;padding:36px 0 60px;position:relative}
+header{text-align:center;margin-bottom:28px}
+.eyebrow{letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font:600 11px Arial,sans-serif}
+h1{font-size:clamp(38px,7vw,72px);font-weight:normal;margin:12px 0 4px;color:#f5d99e;text-shadow:0 3px 20px #0005}
+.subtitle{color:#d8e2d9;font-style:italic;font-size:18px}
+.ornament{font-size:26px;letter-spacing:16px;margin:12px 0}
+.main{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch}
+.panel{background:linear-gradient(145deg,#ffffff12,#ffffff08);border:1px solid #e4bd704d;border-radius:22px;padding:26px;box-shadow:0 18px 55px #0003;backdrop-filter:blur(8px)}
+.clock-label{font:600 11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:var(--muted)}
+.clock{font:300 clamp(58px,10vw,100px)/1.1 Arial,sans-serif;letter-spacing:-.07em;color:#fff4d8;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.date{font:14px Arial,sans-serif;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:8px 13px;border-radius:99px;background:#e4bd7020;color:#f4d79a;font:600 11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.dot{width:7px;height:7px;background:#e4bd70;border-radius:50%;box-shadow:0 0 12px #e4bd70}
+.current-title{font-size:clamp(25px,3vw,36px);line-height:1.2;margin:16px 0 8px}
+.current-time{color:var(--gold);font:600 13px Arial,sans-serif;letter-spacing:.08em}
+.food-note{display:inline-flex;align-items:center;gap:7px;background:#9f303833;border:1px solid #d8787d80;color:#ffe1d5;padding:8px 12px;border-radius:10px;font:600 12px Arial,sans-serif;margin-top:12px}
+.next{border-top:1px solid #ffffff20;margin-top:24px;padding-top:18px;color:var(--muted);font:13px Arial,sans-serif}
+.next strong{display:block;color:#fff2d6;font:normal 19px Georgia,serif;margin-top:6px}
+.side-heading{font:600 11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:var(--gold);margin-bottom:17px}
+.schedule{display:flex;flex-direction:column;gap:8px}
+.event{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:11px 12px;border-radius:12px;border:1px solid transparent;transition:.25s}
+.event.active{background:#e4bd701c;border-color:#e4bd7080}
+.event.past{opacity:.42}
+.time{font:600 14px Arial,sans-serif;color:var(--gold);padding-top:2px;font-variant-numeric:tabular-nums}
+.name{font-size:16px;line-height:1.3}
+.sub{font:11px Arial,sans-serif;color:var(--muted);margin-top:5px}
+.food-tag{display:inline-block;margin-left:7px;vertical-align:1px;padding:3px 7px;border-radius:6px;background:#9f303833;color:#ffd9ce;font:600 9px Arial,sans-serif;letter-spacing:.05em}
+.footer{text-align:center;color:#aabbb0;font:12px Arial,sans-serif;margin-top:25px}
+.finished{color:#f5d99e}
+@media(max-width:760px){.main{grid-template-columns:1fr}.wrap{padding-top:24px}.panel{padding:21px}.clock{font-size:76px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Ein besonderer Vormittag</div>
+  <h1>Weihnachtsfeier</h1>
+  <div class="subtitle">Unser Programm – live und immer zur richtigen Zeit</div>
+  <div class="ornament">✦ ❄ ✦</div>
+</header>
+<main class="main">
+<section class="panel">
+  <div class="clock-label">Aktuelle Uhrzeit</div>
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="date" id="date"></div>
+  <div class="status"><span class="dot"></span><span id="status">Programm wird geladen</span></div>
+  <div class="current-time" id="currentTime"></div>
+  <div class="current-title" id="currentTitle">Willkommen zur Weihnachtsfeier!</div>
+  <div id="food"></div>
+  <div class="next" id="next"></div>
+</section>
+<section class="panel">
+  <div class="side-heading">Der Ablauf</div>
+  <div class="schedule" id="schedule"></div>
+</section>
+</main>
+<div class="footer">Frohe Weihnachten! <span class="finished">✧</span> Schön, dass wir gemeinsam feiern.</div>
+</div>
+<script>
+const events = [
+ {time:"08:20", title:"Weihnachtsgeschichte", detail:"Jonas"},
+ {time:"08:25", title:"Flöte", detail:"Pia"},
+ {time:"08:35", title:"Geschichte", detail:"Frau Reiter · Frau Schwarzmayr"},
+ {time:"08:40", title:"Gitarre", detail:"Lotta & Paul"},
+ {time:"08:50", title:"Geschichte", detail:"Anna"},
+ {time:"08:55", title:"Zusammenräumen Essen", detail:""},
+ {time:"09:00", title:"Tenorhornmusik", detail:""},
+ {time:"09:10", title:"Entwichtel", detail:""},
+ {time:"09:25", title:"Flöte", detail:"Simon · 2 Lieder"},
+ {time:"09:33", title:"Klavier", detail:"Marie"},
+ {time:"09:43", title:"Zusammenräumen", detail:""}
+];
+const toMin = s => {const [h,m]=s.split(":").map(Number);return h*60+m};
+const startFood=toMin("08:35"), endFood=toMin("08:55");
+const schedule=document.getElementById("schedule");
+events.forEach((e,i)=>{
+ const item=document.createElement("div");item.className="event";item.id="event"+i;
+ item.innerHTML=`<div class="time">${e.time}</div><div><div class="name">${e.title}</div>${e.detail?`<div class="sub">${e.detail}</div>`:""}</div>`;
+ schedule.appendChild(item);
+});
+function update(){
+ const now=new Date(), h=now.getHours(),m=now.getMinutes(),s=now.getSeconds(),mins=h*60+m;
+ document.getElementById("clock").textContent=[h,m,s].map(v=>String(v).padStart(2,"0")).join(":");
+ document.getElementById("date").textContent=now.toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ let active=-1;
+ for(let i=0;i<events.length;i++){if(mins>=toMin(events[i].time))active=i;}
+ document.querySelectorAll(".event").forEach((el,i)=>{el.classList.toggle("active",i===active);el.classList.toggle("past",active>i);});
+ const title=document.getElementById("currentTitle"),time=document.getElementById("currentTime"),food=document.getElementById("food"),next=document.getElementById("next"),status=document.getElementById("status");
+ if(mins<toMin(events[0].time)){
+   status.textContent="Es geht bald los";time.textContent="START UM "+events[0].time;title.textContent="Willkommen zur Weihnachtsfeier!";food.innerHTML="";
+   next.innerHTML=`Als Erstes: <strong>${events[0].title}${events[0].detail?" – "+events[0].detail:""}</strong>`;
+ }else if(active>=events.length-1 && mins>=toMin(events[events.length-1].time)){
+   status.textContent="Programmende";time.textContent=events[active].time+" UHR";title.textContent="Das war unsere Weihnachtsfeier!";food.innerHTML="";
+   next.innerHTML='<strong>Danke fürs Dabeisein und frohe Weihnachten! ✨</strong>';
+ }else{
+   const e=events[active];status.textContent="Jetzt im Programm";time.textContent=e.time+" UHR";title.textContent=e.title+(e.detail?" – "+e.detail:"");
+   const eating=mins>=startFood && mins<endFood;
+   food.innerHTML=eating?'<div class="food-note">🍽️ ESSEN LÄUFT NEBENBEI</div>':"";
+   const n=events[active+1];next.innerHTML=`Als Nächstes · ${n.time}<strong>${n.title}${n.detail?" – "+n.detail:""}</strong>`;
+ }
+}
+update();setInterval(update,250);
+</script>
+</body>
+</html>
