@@ -92,7 +92,7 @@ h2 {
 
 .event {
  display:grid;
- grid-template-columns:125px 1.2fr 1fr 45px;
+ grid-template-columns:125px 1.2fr 1fr 70px 45px;
  gap:12px;
  align-items:end;
  padding:14px 0;
@@ -119,6 +119,14 @@ input {
  color:white;
  font-size:14px;
  min-width:0;
+}
+
+.food input {
+ width:24px;
+ height:24px;
+ margin:9px 0;
+ accent-color:var(--gold);
+ cursor:pointer;
 }
 
 input:focus {
@@ -248,7 +256,7 @@ footer {
 
  <div class="info">
   <p>🎄 Du kannst mehrere Ereignisse zur gleichen Uhrzeit eintragen.</p>
-  <p>🍽️ Die Essensanzeige wird auf der Live-Seite über die Uhrzeit gesteuert.</p>
+  <p>🍽️ Mit dem Häkchen „Essen“ wird bei diesem Programmpunkt die Essensanzeige eingeblendet.</p>
   <p>⏰ Die Ereignisse werden automatisch chronologisch sortiert.</p>
   <p>💾 Änderungen bleiben im lokalen Browser gespeichert.</p>
  </div>
@@ -271,11 +279,11 @@ const defaults = [
 
  {time:"08:25",title:"Flöte",detail:"Pia"},
 
- {time:"08:35",title:"Geschichte",detail:"Frau Reiter · Frau Schwarzmayr"},
+ {time:"08:35",title:"Geschichte",detail:"Frau Reiter · Frau Schwarzmayr",food:true},
 
- {time:"08:40",title:"Gitarre",detail:"Lotta & Paul"},
+ {time:"08:40",title:"Gitarre",detail:"Lotta & Paul",food:true},
 
- {time:"08:50",title:"Geschichte",detail:"Anna"},
+ {time:"08:50",title:"Geschichte",detail:"Anna",food:true},
 
  {time:"08:55",title:"Zusammenräumen Essen",detail:""},
 
@@ -300,7 +308,7 @@ function loadEvents() {
   const saved = JSON.parse(localStorage.getItem(KEY));
 
   return Array.isArray(saved)
-   ? saved.filter(e=>e && typeof e.title==="string")
+   ? saved.filter(e=>e && typeof e.title==="string").map(e=>({...e,food:e.food ?? (e.time>="08:35" && e.time<"08:55")}))
    : defaults.map(e=>({...e}));
 
  } catch {
@@ -380,6 +388,19 @@ function render() {
 
    </div>
 
+   <label class="food">
+
+    🍽️ Essen<br>
+
+    <input
+     type="checkbox"
+     ${event.food ? "checked" : ""}
+     data-index="${index}"
+     data-field="food"
+    >
+
+   </label>
+
    <button
     class="delete"
     type="button"
@@ -401,7 +422,7 @@ function render() {
 
    const field = input.dataset.field;
 
-   events[index][field] = input.value;
+   events[index][field] = input.type === "checkbox" ? input.checked : input.value;
 
   });
 
@@ -433,7 +454,9 @@ function addEvent() {
 
   title:"Neuer Programmpunkt",
 
-  detail:""
+  detail:"",
+
+  food:false
 
  });
 
