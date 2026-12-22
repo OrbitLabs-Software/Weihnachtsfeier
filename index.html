@@ -71,6 +71,7 @@ h1{font-size:clamp(42px,7vw,78px);font-weight:normal;margin:9px 0 3px;color:var(
 <section class="panel">
   <div class="side-heading">Der Ablauf</div>
   <div class="schedule" id="schedule"></div>
+  <div id="schedule"></div>
 </section>
 </main>
 <div class="footer">Frohe Weihnachten! <span class="finished">✧</span> Schön, dass wir gemeinsam feiern.</div>
@@ -120,6 +121,51 @@ function update(){
  }
 }
 update();setInterval(update,250);
+</script>
+  <script>
+const KEY = "weihnachtsfeier_events";
+
+function loadAdminEvents() {
+    const savedEvents = localStorage.getItem(KEY);
+
+    if (!savedEvents) return;
+
+    const events = JSON.parse(savedEvents);
+
+    const schedule = document.getElementById("schedule");
+
+    if (!schedule) {
+        console.error("Element #schedule wurde nicht gefunden.");
+        return;
+    }
+
+    schedule.innerHTML = "";
+
+    events.sort((a, b) => a.time.localeCompare(b.time));
+
+    events.forEach(event => {
+        const item = document.createElement("div");
+        item.className = "event";
+
+        item.innerHTML = `
+            <div class="event-time">${event.time}</div>
+            <div class="event-content">
+                <strong>${event.title}</strong>
+                <span>${event.detail || ""}</span>
+            </div>
+        `;
+
+        schedule.appendChild(item);
+    });
+}
+
+loadAdminEvents();
+
+window.addEventListener("storage", event => {
+    if (event.key === KEY) {
+        loadAdminEvents();
+    }
+});
 </script>
 </body>
 </html>
