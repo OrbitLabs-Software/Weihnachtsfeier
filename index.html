@@ -111,7 +111,7 @@ function update(){
    next.innerHTML=`Als Erstes: <strong>${events[0].title}${events[0].detail?" – "+events[0].detail:""}</strong>`;
  }else if(active>=events.length-1 && mins>=toMin(events[events.length-1].time)){
    status.textContent="Programmende";time.textContent=events[active].time+" UHR";title.textContent="Das war unsere Weihnachtsfeier!";food.innerHTML="";
-   next.innerHTML='<strong>Danke fürs Dabeisein und frohe Weihnachten! ✨</strong>';
+   next.innerHTML='<strong>Danke fürs Dabeisein und Frohe Weihnachten! ✨</strong>';
  }else{
    const e=events[active];status.textContent="Jetzt im Programm";time.textContent=e.time+" UHR";title.textContent=e.title+(e.detail?" – "+e.detail:"");
    const eating=mins>=startFood && mins<endFood;
